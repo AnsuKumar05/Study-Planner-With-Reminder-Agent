@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner - AI Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <h1>Study Planner</h1>
+            </div>
+            <div class="user-section" id="userSection">
+                <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                    <span class="theme-icon" id="themeIcon">☀️</span>
+                </button>
+                <span id="userName">Guest</span>
+                <div class="notification-bell" id="notificationBell" style="display: none;">
+                    🔔
+                    <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                </div>
+                <button class="btn btn-outline" id="logoutBtn" style="display: none;">Logout</button>
+            </div>
+        </header>
+
+        <!-- Auth Section (shown when not logged in) -->
+        <div class="auth-section" id="authSection">
+            <div class="auth-card">
+                <h2 id="authTitle">Login</h2>
+                <form id="authForm">
+                    <div class="form-group" id="nameGroup" style="display: none;">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="Password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="authSubmit">Login</button>
+                </form>
+                <p class="auth-toggle">
+                    <span id="authToggleText">Don't have an account?</span>
+                    <a href="#" id="authToggle">Register</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Dashboard (shown when logged in) -->
+        <main class="dashboard" id="dashboard" style="display: none;">
+            <!-- Metrics Overview -->
+            <section class="metrics-section">
+                <div class="metric-card">
+                    <div class="metric-value" id="complianceRate">--%</div>
+                    <div class="metric-label">Compliance Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="hoursStudied">--</div>
+                    <div class="metric-label">Hours This Week</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="streakDays">--</div>
+                    <div class="metric-label">Day Streak</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="upcomingSessions">--</div>
+                    <div class="metric-label">Upcoming (24h)</div>
+                </div>
+            </section>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Schedule Section -->
+                <section class="schedule-section">
+                    <div class="section-header">
+                        <h2>This Week's Schedule</h2>
+                        <button class="btn btn-primary" id="generateScheduleBtn">Generate Schedule</button>
+                    </div>
+                    <div class="schedule-container" id="scheduleContainer">
+                        <p class="empty-state">No schedule yet. Generate one to get started!</p>
+                    </div>
+                </section>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <!-- Subjects -->
+                    <div class="sidebar-card">
+                        <div class="section-header">
+                            <h3>Subjects</h3>
+                            <button class="btn btn-sm" id="addSubjectBtn">+ Add</button>
+                        </div>
+                        <div id="subjectsList" class="subjects-list">
+                            <p class="empty-state">No subjects yet</p>
+                        </div>
+                    </div>
+
+                    <!-- Reminders -->
+                    <div class="sidebar-card">
+                        <div class="section-header">
+                            <h3>Reminders</h3>
+                            <button class="btn btn-sm" id="generateRemindersBtn">Generate</button>
+                        </div>
+                        <div id="remindersList" class="reminders-list">
+                            <p class="empty-state">No reminders</p>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <section class="analytics-section">
+                <div class="section-header">
+                    <h2>Study Analytics</h2>
+                    <button class="btn btn-sm" id="refreshAnalyticsBtn">Refresh</button>
+                </div>
+                <div class="analytics-grid">
+                    <!-- Readiness Card -->
+                    <div class="analytics-card readiness-card">
+                        <div class="analytics-card-header">
+                            <h4>Exam Readiness</h4>
+                            <span class="analytics-score" id="overallReadiness">--%</span>
+                        </div>
+                        <div class="readiness-bars" id="readinessBars">
+                            <p class="empty-state">Loading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Weak Areas Card -->
+                    <div class="analytics-card weak-areas-card">
+                        <div class="analytics-card-header">
+                            <h4>Areas to Focus</h4>
+                        </div>
+                        <div class="weak-areas-list" id="weakAreasList">
+                            <p class="empty-state">Loading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations Card -->
+                    <div class="analytics-card recommendations-card">
+                        <div class="analytics-card-header">
+                            <h4>Today's Focus</h4>
+                        </div>
+                        <div class="recommendations-list" id="recommendationsList">
+                            <p class="empty-state">Loading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Study Trend Card -->
+                    <div class="analytics-card trend-card">
+                        <div class="analytics-card-header">
+                            <h4>Weekly Trend</h4>
+                            <span class="trend-indicator" id="trendIndicator">--</span>
+                        </div>
+                        <div class="trend-chart" id="trendChart">
+                            <p class="empty-state">Loading...</p>
+                        </div>
+                        <div class="trend-stats">
+                            <div class="trend-stat">
+                                <span class="stat-value" id="weeklyHoursTotal">--</span>
+                                <span class="stat-label">Hours This Week</span>
+                            </div>
+                            <div class="trend-stat">
+                                <span class="stat-value" id="completionRateStat">--%</span>
+                                <span class="stat-label">Completion Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Chat -->
+            <section class="chat-section" id="chatSection">
+                <div class="section-header">
+                    <div class="chat-title-group">
+                        <h3>AI Study Assistant</h3>
+                        <button class="chat-expand-btn" id="chatExpandBtn" title="Expand chat to full screen">
+                            <span class="expand-icon">⛶</span>
+                        </button>
+                    </div>
+                    <div class="chat-header-actions">
+                        <span class="assistant-badge">Auto-routing enabled</span>
+                        <button class="btn btn-sm btn-outline" id="clearChatBtn" title="Clear conversation">🗑️ Clear</button>
+                    </div>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message assistant">
+                            <div class="chat-avatar tutor">📚</div>
+                            <div class="chat-message-content">
+                                <span class="agent-label">Study Assistant</span>
+                                <p>Hello! I'm your AI study assistant. I can help you with:</p>
+                                <ul>
+                                    <li><strong>📅 Scheduling</strong> - "What's on my schedule tomorrow?"</li>
+                                    <li><strong>🔔 Reminders</strong> - "Remind me about my exam"</li>
+                                    <li><strong>📚 Tutoring</strong> - "Explain quadratic equations"</li>
+                                </ul>
+                                <p>Just ask naturally and I'll route your question to the right assistant!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="chat-input" id="chatForm">
+                        <input type="text" id="chatInput" placeholder="Ask about your schedule, request changes...">
+                        <button type="submit" class="btn btn-primary">Send</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modals -->
+        <div class="modal" id="subjectModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add Subject</h3>
+                    <button class="modal-close" id="closeSubjectModal">&times;</button>
+                </div>
+                <form id="subjectForm">
+                    <div class="form-group">
+                        <label for="subjectName">Subject Name</label>
+                        <input type="text" id="subjectName" required placeholder="e.g., Calculus">
+                    </div>
+                    <div class="form-group">
+                        <label for="subjectPriority">Priority</label>
+                        <select id="subjectPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="examDate">Exam Date (optional)</label>
+                        <input type="datetime-local" id="examDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="weeklyHours">Weekly Hours Goal</label>
+                        <input type="number" id="weeklyHours" value="4" min="0.5" max="40" step="0.5">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Subject</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal" id="scheduleModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Generate Schedule</h3>
+                    <button class="modal-close" id="closeScheduleModal">&times;</button>
+                </div>
+                <form id="scheduleForm">
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="hoursPerDay">Preferred Hours/Day</label>
+                        <input type="number" id="hoursPerDay" value="4" min="1" max="12" step="0.5">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startHour">Start Hour</label>
+                            <input type="number" id="startHour" value="9" min="5" max="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="endHour">End Hour</label>
+                            <input type="number" id="endHour" value="21" min="10" max="23">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Generate with AI</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
